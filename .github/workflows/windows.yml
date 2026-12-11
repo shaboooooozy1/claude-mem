@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'plugin/scripts/**'
       - 'package.json'
+      - 'package-lock.json'
       - 'bunfig.toml'
       - '.github/workflows/windows.yml'
   push:
@@ -27,7 +28,7 @@ jobs:
           irm bun.sh/install.ps1 | iex
         shell: pwsh
 
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
 
       # Build only — the build-and-sync script also runs marketplace sync + worker
       # restart from a hardcoded ~/.claude/plugins path that doesn't exist on CI.
