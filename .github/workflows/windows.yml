@@ -28,7 +28,10 @@ jobs:
           irm bun.sh/install.ps1 | iex
         shell: pwsh
 
-      - run: npm ci --no-audit --no-fund
+      # The build only bundles with esbuild (tree-sitter stays external), so no
+      # native addon is needed. Skipping install scripts avoids node-gyp, which
+      # cannot detect the Visual Studio 2026 that windows-latest now ships.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
 
       # Build only — the build-and-sync script also runs marketplace sync + worker
       # restart from a hardcoded ~/.claude/plugins path that doesn't exist on CI.
