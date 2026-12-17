@@ -117,12 +117,12 @@ There is no scheduled or unattended "upgrade everything" routine. If you are ask
 
 - **Security updates only, through reviewed pull requests.** Change a dependency when an advisory (`npm audit`, a Dependabot alert, an upstream notice) or a concrete bug requires it. Open one focused PR per update for a human to review and merge; never commit dependency changes straight to `main`. The same rules apply to the nested manifests (`plugin/`, `openclaw/`).
 - **No blanket upgrades, no unattended major bumps.** Take the smallest in-range version that resolves the advisory. A major bump needs an explicit human decision recorded in the PR.
-- **Release-age cooldown.** Only adopt versions published at least 7 days ago. `.npmrc` sets `min-release-age=7`, which npm 11.10+ enforces on its own. Older npm (including the npm 10 bundled with Node 22) silently ignores that key, so check `npm -v` and on those versions pass the cutoff yourself whenever dependencies are resolved:
+- **Release-age cooldown.** Only adopt versions published at least 7 days ago. The root `.npmrc` sets `min-release-age=7`, which npm 11.10+ enforces on its own for the root project. Older npm (including the npm 10 bundled with Node 22) silently ignores that key, so check `npm -v` and on those versions pass the cutoff yourself whenever dependencies are resolved:
 
   ```bash
   npm install --package-lock-only --before="$(node -p 'new Date(Date.now()-7*864e5).toISOString()')"
   ```
 
-  Do not add `--before` on npm 11.10+; early 11.x releases reject it when `min-release-age` is already set. If an urgent fix is younger than the cooldown, a human may waive it for that one package and must say so in the PR.
+  Do not add `--before` on npm 11.10+; early 11.x releases reject it when `min-release-age` is already set. `plugin/` and `openclaw/` are separate npm projects, and npm reads the project `.npmrc` only from the nearest directory with a `package.json`, so the root file does not apply there: in those directories pass the cooldown on every npm command that resolves dependencies, `--min-release-age=7` on npm 11.10+ or the `--before` cutoff above on older npm. If an urgent fix is younger than the cooldown, a human may waive it for that one package and must say so in the PR.
 - **Committed lockfile.** The root `package-lock.json` is tracked and CI installs with `npm ci`. Use `npm ci` yourself unless you are deliberately changing dependencies. Any change to `package.json` dependencies, including one that arrives through an upstream merge, must update `package-lock.json` in the same PR under the cooldown above; otherwise `npm ci` fails.
 - **Verify before merge.** `npm ci && npm run build` must pass. Also run `npm run typecheck` and the relevant `bun test` suites when a runtime dependency changes.
