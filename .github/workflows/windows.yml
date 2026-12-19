@@ -23,11 +23,6 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install Bun (worker runtime)
-        run: |
-          irm bun.sh/install.ps1 | iex
-        shell: pwsh
-
       # The build only bundles with esbuild (tree-sitter stays external), so no
       # native addon is needed. Skipping install scripts avoids node-gyp, which
       # cannot detect the Visual Studio 2026 that windows-latest now ships.
