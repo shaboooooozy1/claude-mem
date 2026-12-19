@@ -18,6 +18,8 @@ plugin/data/
 plugin/data.backup/
 package-lock.json
 bun.lock
+# The root npm lockfile is committed so installs are pinned (`npm ci`); nested ones stay ignored.
+!/package-lock.json
 private/
 Auto Run Docs/
 

@@ -6,28 +6,32 @@ on:
       - 'src/**'
       - 'plugin/scripts/**'
       - 'package.json'
+      - 'package-lock.json'
       - 'bunfig.toml'
       - '.github/workflows/windows.yml'
   push:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
 
-      - name: Install Bun (worker runtime)
-        run: |
-          irm bun.sh/install.ps1 | iex
-        shell: pwsh
-
-      - run: npm install --no-audit --no-fund
+      # The build only bundles with esbuild (tree-sitter stays external), so no
+      # native addon is needed. Skipping install scripts avoids node-gyp, which
+      # cannot detect the Visual Studio 2026 that windows-latest now ships.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
 
       # Build only — the build-and-sync script also runs marketplace sync + worker
       # restart from a hardcoded ~/.claude/plugins path that doesn't exist on CI.
